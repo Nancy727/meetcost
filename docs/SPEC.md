@@ -13,6 +13,7 @@ Server folders: config, controllers, middleware, models, routes, services, tests
 
 ## Rules (calculated on the server only)
 - cost = sum(count x hourlyRate) x minutes / 60
+- Money is rounded to 2 decimal places once, on the final result. Savings use exact values, not rounded ones.
 - rating: high = a decision AND an action item with an owner; medium = only one of these; low = neither
 - asyncFriendly = purpose is status-update or information, and there are no decisions
 - potentialSaving = asyncFriendly ? max(0, cost - hourly group rate x 10 / 60) : 0
