@@ -39,6 +39,14 @@ I used the Code0 VS Code extension with Claude Code as its coding agent. I also 
 - **Final outcome:** The endpoint returns correct totals, zeros for an empty week, and a 400 error for an invalid date.
 - **Known limitation:** An average that lands exactly on half a paisa can round down, because of how JavaScript stores decimals. The difference is at most 0.01.
 
+## Task 5: API tests
+
+- **What I asked Code0:** To test the API with Supertest and a temporary in-memory MongoDB, without touching the real database or changing application code.
+- **How it helped:** It wrote 14 API tests. The expected values are plain numbers from the spec, not results from the app's own functions, so a wrong formula cannot hide a bug.
+- **What went wrong:** Jest blocks a type of import that the MongoDB driver uses, so the connection failed at first. Code0 fixed it by passing the missing module in through the test's connection settings.
+- **How it was checked:** All 38 tests in the project pass. I used Claude chat to review the test code and run the suite on a separate copy.
+- **Final outcome:** One command, `npm test`, now checks the calculations, the week dates and every meeting route.
+
 <!-- Copy this block for each new task. Record only what really happened.
 
 ## Task N:
