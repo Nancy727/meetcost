@@ -45,6 +45,7 @@ function calculatePotentialSaving({ attendees, minutes, purpose, decisions }) {
 }
 
 module.exports = {
+  roundToTwo,
   calculateCost,
   calculateRating,
   isAsyncFriendly,

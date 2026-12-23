@@ -23,6 +23,13 @@ function isInRange(value, { min, max }) {
   return Number.isFinite(value) && value >= min && value <= max;
 }
 
+// Expects YYYY-MM-DD. JavaScript turns 30 February into 2 March, so compare
+// the result with the original text.
+function isRealDay(dateText) {
+  const day = new Date(dateText);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(dateText);
+}
+
 function checkTitle(value, fields) {
   const { min, max } = LIMITS.title;
   const title = trimmed(value);
@@ -74,11 +81,7 @@ function checkStartedAt(value, fields) {
   const match = typeof value === 'string' && value.match(ISO_WITH_TIMEZONE);
   const startedAt = new Date(match ? value : NaN);
 
-  // JavaScript turns 30 February into 2 March, so check the day separately.
-  const day = new Date(match ? match[1] : NaN);
-  const isRealDay = !Number.isNaN(day.getTime()) && day.toISOString().startsWith(match[1]);
-
-  if (Number.isNaN(startedAt.getTime()) || !isRealDay) {
+  if (Number.isNaN(startedAt.getTime()) || !isRealDay(match[1])) {
     fields.startedAt = 'Start time must be a date and time with a timezone, such as 2026-01-31T10:00:00+05:30';
   } else if (startedAt > new Date()) {
     fields.startedAt = 'Start time cannot be in the future';
@@ -197,14 +200,34 @@ const validateEnd = validate((req, fields) => {
   };
 });
 
-const validateList = validate((req, fields) => {
-  const { department } = req.query;
+// Optional: an empty result means every department.
+function checkDepartmentFilter(value, fields) {
   // ?department=a&department=b arrives as a list.
-  if (department !== undefined && typeof department !== 'string') {
+  if (value !== undefined && typeof value !== 'string') {
     fields.department = 'Department must be a single value';
   }
-  return { department: trimmed(department) };
-});
+  return trimmed(value);
+}
+
+// Optional: undefined means the current week.
+function checkWeekOf(value, fields) {
+  if (value === undefined) return undefined;
+
+  const isDateText = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  if (!isDateText || !isRealDay(value)) {
+    fields.weekOf = 'Week must be a real date in the form YYYY-MM-DD';
+  }
+  return value;
+}
+
+const validateList = validate((req, fields) => ({
+  department: checkDepartmentFilter(req.query.department, fields),
+}));
+
+const validateSummary = validate((req, fields) => ({
+  weekOf: checkWeekOf(req.query.weekOf, fields),
+  department: checkDepartmentFilter(req.query.department, fields),
+}));
 
 // For router.param: runs before any route with :id.
 function validateId(req, res, next, id) {
@@ -213,4 +236,11 @@ function validateId(req, res, next, id) {
   return next(httpError(400, 'Meeting ID is invalid', { code: 'VALIDATION_ERROR', fields }));
 }
 
-module.exports = { validateCreate, validateLive, validateEnd, validateList, validateId };
+module.exports = {
+  validateCreate,
+  validateLive,
+  validateEnd,
+  validateList,
+  validateSummary,
+  validateId,
+};

@@ -22,6 +22,23 @@ I used the Code0 VS Code extension with Claude Code as its coding agent. I also 
 - **Final outcome:** The calculations work and are ready for the meetings API.
 - **Known limitation:** `npm audit` still lists 18 moderate issues in Jest's own packages. They are only used for testing, and the packages the app runs on have none.
 
+## Task 3: Meetings API
+
+- **What I asked Code0:** To add the Meeting model, validation, and routes to create, start, end, list and delete meetings. I asked it to reuse the calculation functions and ignore any cost or rating sent by the client.
+- **How it helped:** It listed its assumptions in the plan, such as requiring a timezone on start times. It also made ending a meeting a single database step, so two requests at the same moment cannot both succeed.
+- **How it was checked:** I used Claude chat to review the code and run 18 API checks on a separate copy with a real MongoDB database. They covered fake costs, invalid input, ending a meeting twice, filtering and deleting. All passed.
+- **What went wrong:** Code0 could not match the short name `meetcost` to my repository, so it worked on `main` and asked permission for each file. I approved the files one at a time. For task 4, I gave the full name `Nancy727/meetcost`, and it created a branch as expected.
+- **Final outcome:** The meetings API works and is on `main` (commit `17e422c`).
+- **Known limitation:** The department filter is case-sensitive, so "HR" and "hr" are treated as different departments.
+
+## Task 4: Weekly summary
+
+- **What I asked Code0:** To add `GET /api/summary` with MongoDB aggregation, using weeks from Monday to Sunday in India time.
+- **How it helped:** It put the week dates in their own function and added 6 tests for it, including the seconds around Monday midnight and a week that crosses the year end.
+- **How it was checked:** The test suite has 24 passing tests. I used Claude chat to check the totals against a real MongoDB database, with meetings placed at the exact start and end of a week, and to confirm the meetings API still worked.
+- **Final outcome:** The endpoint returns correct totals, zeros for an empty week, and a 400 error for an invalid date.
+- **Known limitation:** An average that lands exactly on half a paisa can round down, because of how JavaScript stores decimals. The difference is at most 0.01.
+
 <!-- Copy this block for each new task. Record only what really happened.
 
 ## Task N:
