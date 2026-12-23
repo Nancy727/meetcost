@@ -4,11 +4,14 @@ const DEFAULT_CODES = {
   409: 'CONFLICT',
 };
 
+// Builds an error that errorHandler turns into the spec's JSON format.
+function httpError(status, message, { code, fields } = {}) {
+  return Object.assign(new Error(message), { status, code, fields });
+}
+
 // Runs when no route matched the request.
 function notFound(req, res, next) {
-  const err = new Error(`Cannot ${req.method} ${req.path}`);
-  err.status = 404;
-  next(err);
+  next(httpError(404, `Cannot ${req.method} ${req.path}`));
 }
 
 // The spec allows only 400, 404, 409 and 500.
@@ -42,4 +45,4 @@ function errorHandler(err, req, res, next) {
   });
 }
 
-module.exports = { notFound, errorHandler };
+module.exports = { httpError, notFound, errorHandler };
