@@ -87,3 +87,13 @@ describe('calculatePotentialSaving', () => {
     expect(calculatePotentialSaving({ ...statusUpdate, purpose: 'planning' })).toBe(0);
   });
 });
+test('rounds the saving only once, at the end', () => {
+  const onePerson = [{ role: 'Intern', count: 1, hourlyRate: 100 }];
+  const saving = calculatePotentialSaving({
+    attendees: onePerson,
+    minutes: 11,
+    purpose: 'status-update',
+    decisions: [],
+  });
+  expect(saving).toBe(1.67);
+});
