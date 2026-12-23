@@ -47,6 +47,14 @@ I used the Code0 VS Code extension with Claude Code as its coding agent. I also 
 - **How it was checked:** All 38 tests in the project pass. I used Claude chat to review the test code and run the suite on a separate copy.
 - **Final outcome:** One command, `npm test`, now checks the calculations, the week dates and every meeting route.
 
+## Task 6: React app and New meeting page
+
+- **What I asked Code0:** To create the React app from `docs/DESIGN.md` and build the New meeting page, for both live and past meetings.
+- **How it helped:** It kept the form's rules in plain functions, separate from React, so they could be tested directly. It also matched each server error to the right row, because roles with 0 people are not sent.
+- **How it was checked:** The 11 client tests pass. I used Claude chat to try the page in a real browser on a separate copy: the 45-minute example, an empty form, the server being off, starting a live meeting, a double click and a phone-sized screen. All worked.
+- **Final outcome:** Meetings can be logged or started from the browser. If a request fails, the form keeps everything that was typed.
+- **Known limitation:** Some server messages are technical, such as the one for a missing start time. Friendlier wording is part of the next task.
+
 <!-- Copy this block for each new task. Record only what really happened.
 
 ## Task N:
