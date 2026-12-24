@@ -64,6 +64,15 @@ I used the Code0 VS Code extension with Claude Code as its coding agent. I also 
 - **Final outcome:** A meeting can be started, watched and ended in the browser, and the server still sets the final cost.
 - **Known limitation:** The running cost uses the computer's own clock, so a wrong clock shows a wrong estimate. The final cost uses the server's clock. Meetings shorter than 1 minute are charged as 1 minute.
 
+## Task 8: Dashboard
+
+- **What I asked Code0:** To build the dashboard from the existing API: weekly cards, week buttons, a department filter, the meeting list and delete with a confirmation.
+- **How it helped:** It wrote one small hook that loads data and ignores replies that arrive too late, and used it for both the cards and the list. It also kept keyboard users in mind: the delete dialog starts on Cancel and returns the focus when it closes.
+- **How it was checked:** All 36 client tests pass. I used Claude chat to try the page in a real browser on a separate copy: weekly totals, changing week and department, a slow reply, deleting, the server going off, and a phone-sized screen. All worked.
+- **What went wrong:** The Code0 panel froze when it reopened a very long session, and my approval was not saved. Reloading VS Code fixed it. I now start a new session for each task.
+- **Final outcome:** The dashboard shows each week's cost and the meetings behind it.
+- **Known limitation:** The list shows every meeting at once. A team with hundreds of meetings would need pages.
+
 <!-- Copy this block for each new task. Record only what really happened.
 
 ## Task N:

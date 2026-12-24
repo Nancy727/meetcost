@@ -27,6 +27,9 @@ async function send(method, path, body) {
     throw new ApiError(UNREACHABLE);
   }
 
+  // A successful delete has no body.
+  if (response.status === 204) return null;
+
   // When the server is off, the Vite proxy answers with an error that is not JSON.
   const data = await response.json().catch(() => null);
   if (!data) throw new ApiError(UNREACHABLE);
@@ -37,6 +40,21 @@ async function send(method, path, body) {
     });
   }
   return data;
+}
+
+// Adds the filters that are set to the path.
+function withFilters(path, filters) {
+  const used = Object.entries(filters).filter(([, value]) => value);
+  return used.length > 0 ? `${path}?${new URLSearchParams(used)}` : path;
+}
+
+// Without weekOf (YYYY-MM-DD), the server uses the current week.
+export function getSummary({ weekOf, department }) {
+  return send('GET', withFilters('/api/summary', { weekOf, department }));
+}
+
+export function listMeetings({ department }) {
+  return send('GET', withFilters('/api/meetings', { department }));
 }
 
 export function createMeeting(meeting) {
@@ -53,4 +71,8 @@ export function getMeeting(id) {
 
 export function endMeeting(id, outcomes) {
   return send('PATCH', `/api/meetings/${encodeURIComponent(id)}/end`, outcomes);
+}
+
+export function deleteMeeting(id) {
+  return send('DELETE', `/api/meetings/${encodeURIComponent(id)}`);
 }

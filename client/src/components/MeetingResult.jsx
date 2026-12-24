@@ -1,14 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { formatMoney } from '../format.js';
-
-const RATINGS = {
-  high: { label: 'High', reason: 'It has a decision and an action item with an owner.' },
-  medium: {
-    label: 'Medium',
-    reason: 'It has a decision or an action item with an owner, but not both.',
-  },
-  low: { label: 'Low', reason: 'It has no decision and no action item with an owner.' },
-};
+import { RATINGS } from '../ratings.js';
 
 // Every figure here comes from the server's reply.
 export default function MeetingResult({

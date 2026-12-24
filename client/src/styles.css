@@ -156,7 +156,8 @@ main {
   border-color: var(--gold);
 }
 
-.button:disabled {
+.button:disabled,
+.button[aria-disabled='true'] {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -415,8 +416,144 @@ select {
   min-height: 240px;
 }
 
+/* Dashboard */
+.dashboard {
+  display: grid;
+  gap: 24px;
+  overflow-wrap: anywhere;
+}
+
+/* Lets long titles and amounts wrap on small screens. */
+.dashboard > *,
+.summary-cards > * {
+  min-width: 0;
+}
+
+.dashboard > .field {
+  width: 100%;
+  max-width: 320px;
+}
+
+.dashboard-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dashboard-bar h1,
+.dashboard-bar h2 {
+  margin: 0;
+}
+
+.summary-cards {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 12px;
+}
+
+.summary-cards dt {
+  margin-bottom: 4px;
+  color: var(--muted-ink);
+  font-weight: 700;
+}
+
+/* Keeps its height when empty, so the list below does not move. */
+.summary-status {
+  min-height: 1.5em;
+  margin: 0;
+}
+
+.meeting-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meeting {
+  display: grid;
+  gap: 16px;
+}
+
+.meeting > * {
+  min-width: 0;
+}
+
+.meeting h3 {
+  margin-bottom: 4px;
+}
+
+.meeting-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.async-mark,
+.live-mark {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: var(--button-radius);
+  font-weight: 700;
+}
+
+.async-mark {
+  border: 1px solid var(--mint);
+  color: var(--mint);
+}
+
+.live-mark {
+  background: var(--gold);
+}
+
+.meeting-side {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.button-delete {
+  border-color: var(--coral);
+  color: var(--coral);
+}
+
+.button-danger,
+.button-danger:hover {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: var(--white);
+}
+
+.dialog {
+  width: min(440px, calc(100% - 40px));
+  color: inherit;
+}
+
+.dialog::backdrop {
+  background: rgb(43 42 51 / 50%);
+}
+
+.dialog .form-error {
+  margin-bottom: 12px;
+}
+
 /* Everything above is one column. Wider screens get more. */
 @media (min-width: 640px) {
+  .meeting {
+    grid-template-columns: 1fr minmax(0, auto);
+  }
+
+  .meeting-side {
+    justify-items: end;
+  }
+
+  .summary-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .mode-choice {
     grid-template-columns: 1fr 1fr;
   }
@@ -428,6 +565,13 @@ select {
 
   .result {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Any narrower and amounts in lakhs would not fit in four cards. */
+@media (min-width: 1100px) {
+  .summary-cards {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
