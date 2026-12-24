@@ -19,10 +19,17 @@ app.listen(PORT, (err) => {
   console.log(`API listening on http://localhost:${PORT}`);
 });
 
-// Keep serving if this fails, so /api/health can report it.
-connectDB(MONGODB_URI)
-  .then(() => console.log('MongoDB connected'))
-  .catch((err) => {
-    console.error(`MongoDB connection failed: ${err.message}`);
-    console.error('Start MongoDB, then restart the server.');
-  });
+const RETRY_MS = 5000;
+
+// Keep serving if this fails, so /api/health can report it, and try again.
+function connectWithRetry() {
+  connectDB(MONGODB_URI)
+    .then(() => console.log('MongoDB connected'))
+    .catch((err) => {
+      console.error(`MongoDB connection failed: ${err.message}`);
+      console.error('Is MongoDB running? Trying again in 5 seconds.');
+      setTimeout(connectWithRetry, RETRY_MS);
+    });
+}
+
+connectWithRetry();

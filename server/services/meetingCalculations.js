@@ -44,10 +44,26 @@ function calculatePotentialSaving({ attendees, minutes, purpose, decisions }) {
   return roundToTwo(Math.max(0, saving));
 }
 
+// Everything the server works out for a finished meeting.
+function calculateResults({ attendees, durationMinutes, purpose, decisions, actionItems }) {
+  return {
+    totalCost: calculateCost(attendees, durationMinutes),
+    potentialSaving: calculatePotentialSaving({
+      attendees,
+      minutes: durationMinutes,
+      purpose,
+      decisions,
+    }),
+    rating: calculateRating(decisions, actionItems),
+    asyncFriendly: isAsyncFriendly(purpose, decisions),
+  };
+}
+
 module.exports = {
   roundToTwo,
   calculateCost,
   calculateRating,
   isAsyncFriendly,
   calculatePotentialSaving,
+  calculateResults,
 };

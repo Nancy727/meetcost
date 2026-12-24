@@ -1,11 +1,6 @@
 const Meeting = require('../models/Meeting');
 const { httpError } = require('../middleware/errorHandler');
-const {
-  calculateCost,
-  calculateRating,
-  isAsyncFriendly,
-  calculatePotentialSaving,
-} = require('../services/meetingCalculations');
+const { calculateResults } = require('../services/meetingCalculations');
 
 const MS_PER_MINUTE = 60 * 1000;
 
@@ -15,20 +10,6 @@ function meetingNotFound() {
 
 function alreadyEnded() {
   return httpError(409, 'This meeting has already ended');
-}
-
-function calculateResults({ attendees, durationMinutes, purpose, decisions, actionItems }) {
-  return {
-    totalCost: calculateCost(attendees, durationMinutes),
-    potentialSaving: calculatePotentialSaving({
-      attendees,
-      minutes: durationMinutes,
-      purpose,
-      decisions,
-    }),
-    rating: calculateRating(decisions, actionItems),
-    asyncFriendly: isAsyncFriendly(purpose, decisions),
-  };
 }
 
 function addMinutes(date, minutes) {

@@ -1,0 +1,20 @@
+{
+  "name": "meetcost",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shows what each meeting costs while it is happening",
+  "scripts": {
+    "setup": "npm install && npm install --prefix server && npm install --prefix client --include=dev",
+    "dev": "concurrently --kill-others --names api,web --prefix-colors yellow,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "test": "npm test --prefix server && npm test --prefix client",
+    "seed": "npm run seed --prefix server"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

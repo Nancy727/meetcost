@@ -1,0 +1,15 @@
+# Hosting on Render: one service runs the API and sends the built website.
+services:
+  - type: web
+    name: meetcost
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm run setup && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false # Render asks for it, so the password is never in the repository.
