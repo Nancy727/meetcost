@@ -73,6 +73,27 @@ I used the Code0 VS Code extension with Claude Code as its coding agent. I also 
 - **Final outcome:** The dashboard shows each week's cost and the meetings behind it.
 - **Known limitation:** The list shows every meeting at once. A team with hundreds of meetings would need pages.
 
+## Task 9: Penny and the coin jar
+
+- **What I asked Code0:** To build a 3D character and coin jar from `docs/PENNY.md`, with moods, falling coins, endings and a flat version for browsers without 3D.
+- **How it helped:** It put the rules for moods, coins and landing places in plain functions with tests, and shared them between the 3D and flat drawings so both always match.
+- **How it was checked:** All client tests pass. I used Claude chat to try the moods, a live meeting, reduced motion and a browser without 3D, on a separate copy.
+- **What went wrong:** My Code0 usage limit ran out during its last review step. The site also seemed broken, but only because the development server was not running.
+- **Final outcome:** Penny reacts to the cost during a live meeting and to the rating when it ends.
+- **Known limitation:** The 3D files are about 250 kB compressed. They load after the page is usable.
+
+## Finishing work: done with Claude chat, not Code0
+
+My Code0 limit had run out, so I asked Claude chat to finish the project. It wrote:
+
+- pink cheeks for Penny, brighter coins, a small waving Penny on the dashboard, counting numbers, page titles and an icon
+- `npm run setup`, `npm run dev` and `npm run seed`, which adds sample meetings
+- the production setup, where Express also sends the built website, with tests, and `render.yaml` for hosting
+- a database connection that keeps trying, so the restart described under Task 1 is no longer needed
+- the README and its screenshots
+
+It ran all 99 tests on a separate copy, and checked the finished version in a browser.
+
 <!-- Copy this block for each new task. Record only what really happened.
 
 ## Task N:

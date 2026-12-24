@@ -1,6 +1,6 @@
 # MeetCost design guide
 
-Soft and playful, but quick to use. Penny, a friendly coin, is the mascot. She is added after the screens work.
+Soft and playful, but quick to use. Penny, a friendly coin, is the mascot.
 
 ## Colours
 | Name | Value | Use |
@@ -15,6 +15,7 @@ Soft and playful, but quick to use. Penny, a friendly coin, is the mascot. She i
 | Coral | #B93B27 | Errors, Low rating, delete |
 | Pale coral | #FCE4DF | Coral backgrounds |
 | Line | #EBDFC6 | Borders |
+| Blush | #F28B82 | Penny's cheeks |
 
 ## Type and shape
 - Headings and large numbers: Fredoka. Everything else: Nunito. Install both with Fontsource.
