@@ -85,6 +85,10 @@ function endMeeting(id, body = {}) {
   return request(app).patch(`/api/meetings/${id}/end`).send(body);
 }
 
+function getMeeting(id) {
+  return request(app).get(`/api/meetings/${id}`);
+}
+
 function deleteMeeting(id) {
   return request(app).delete(`/api/meetings/${id}`);
 }
@@ -117,6 +121,7 @@ describe('POST /api/meetings', () => {
 
 describe('meeting IDs', () => {
   const actions = [
+    ['reading', getMeeting],
     ['ending', endMeeting],
     ['deleting', deleteMeeting],
   ];
@@ -187,6 +192,36 @@ describe('GET /api/meetings', () => {
     const titles = res.body.map((meeting) => meeting.title).sort();
     expect(res.status).toBe(200);
     expect(titles).toEqual(['Sprint planning', 'Team status']);
+  });
+});
+
+describe('GET /api/meetings/:id', () => {
+  test('returns a live meeting with what the timer needs', async () => {
+    const { body: started } = await startMeeting();
+    const res = await getMeeting(started._id);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      ...liveDetails,
+      _id: started._id,
+      status: 'live',
+      startedAt: started.startedAt,
+    });
+  });
+
+  test('returns the results of a meeting that has ended', async () => {
+    const { body: started } = await startMeeting();
+    await endMeeting(started._id, outcomes);
+    const res = await getMeeting(started._id);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      ...outcomes,
+      status: 'completed',
+      totalCost: 65,
+      potentialSaving: 0,
+      rating: 'high',
+    });
   });
 });
 

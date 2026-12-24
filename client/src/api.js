@@ -3,22 +3,26 @@
 const UNREACHABLE = 'We could not reach the server. Check that it is running, then try again.';
 
 // `fields` holds the server's message for each wrong field, if there are any.
+// `status` is the HTTP status, or undefined when the server did not answer.
 export class ApiError extends Error {
-  constructor(message, fields = {}) {
+  constructor(message, { fields = {}, status } = {}) {
     super(message);
     this.name = 'ApiError';
     this.fields = fields;
+    this.status = status;
   }
 }
 
-async function post(path, body) {
+async function send(method, path, body) {
+  const options = { method };
+  if (body !== undefined) {
+    options.headers = { 'Content-Type': 'application/json' };
+    options.body = JSON.stringify(body);
+  }
+
   let response;
   try {
-    response = await fetch(path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    response = await fetch(path, options);
   } catch {
     throw new ApiError(UNREACHABLE);
   }
@@ -27,15 +31,26 @@ async function post(path, body) {
   const data = await response.json().catch(() => null);
   if (!data) throw new ApiError(UNREACHABLE);
   if (!response.ok) {
-    throw new ApiError(data.error?.message ?? 'Something went wrong', data.error?.fields);
+    throw new ApiError(data.error?.message ?? 'Something went wrong', {
+      fields: data.error?.fields,
+      status: response.status,
+    });
   }
   return data;
 }
 
 export function createMeeting(meeting) {
-  return post('/api/meetings', meeting);
+  return send('POST', '/api/meetings', meeting);
 }
 
 export function startMeeting(meeting) {
-  return post('/api/meetings/live', meeting);
+  return send('POST', '/api/meetings/live', meeting);
+}
+
+export function getMeeting(id) {
+  return send('GET', `/api/meetings/${encodeURIComponent(id)}`);
+}
+
+export function endMeeting(id, outcomes) {
+  return send('PATCH', `/api/meetings/${encodeURIComponent(id)}/end`, outcomes);
 }

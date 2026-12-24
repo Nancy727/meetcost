@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { formatMoney } from '../src/format.js';
-import { createForm, estimateCost, toFormErrors, toRequestBody } from '../src/meetingForm.js';
+import {
+  clearErrors,
+  createForm,
+  estimateCost,
+  toFormErrors,
+  toRequestBody,
+} from '../src/meetingForm.js';
 
 function formWithCounts(intern, sde, manager) {
   const form = createForm();
@@ -57,6 +63,26 @@ describe('toFormErrors', () => {
     const fields = { attendees: 'Add at least one attendee' };
     assert.deepEqual(toFormErrors(fields, createForm()), fields);
   });
+
+  test('asks for a start time and purpose that were left empty', () => {
+    const fields = { startedAt: 'A', purpose: 'B' };
+    assert.deepEqual(toFormErrors(fields, createForm()), {
+      startedAt: 'Choose when the meeting started',
+      purpose: 'Choose what the meeting is for',
+    });
+  });
+
+  test('keeps the server message when they were filled in', () => {
+    const fields = { startedAt: 'Start time cannot be in the future', purpose: 'B' };
+    const form = { ...createForm(), startedAt: '2099-01-01T10:00', purpose: 'planning' };
+    assert.deepEqual(toFormErrors(fields, form), fields);
+  });
+});
+
+test('clearErrors removes only the resolved errors', () => {
+  const errors = { title: 'A', 'attendees.0.count': 'B', 'attendees.1.count': 'C' };
+  const isResolved = (key) => key.startsWith('attendees.0');
+  assert.deepEqual(clearErrors(errors, isResolved), { title: 'A', 'attendees.1.count': 'C' });
 });
 
 describe('estimateCost', () => {

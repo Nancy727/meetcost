@@ -4,6 +4,7 @@ const {
   startMeeting,
   endMeeting,
   listMeetings,
+  getMeeting,
   deleteMeeting,
 } = require('../controllers/meetingController');
 const {
@@ -21,6 +22,7 @@ router.param('id', validateId);
 router.get('/', validateList, listMeetings);
 router.post('/', validateCreate, createMeeting);
 router.post('/live', validateLive, startMeeting);
+router.get('/:id', getMeeting);
 router.patch('/:id/end', validateEnd, endMeeting);
 router.delete('/:id', deleteMeeting);
 

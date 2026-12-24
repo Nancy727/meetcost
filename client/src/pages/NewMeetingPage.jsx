@@ -7,6 +7,7 @@ import MeetingResult from '../components/MeetingResult.jsx';
 import OutcomeFields from '../components/OutcomeFields.jsx';
 import { formatMoney } from '../format.js';
 import {
+  clearErrors,
   createForm,
   DEPARTMENTS,
   estimateCost,
@@ -98,9 +99,7 @@ export default function NewMeetingPage() {
   function update(changes, isResolved) {
     setMessage('');
     setForm((current) => ({ ...current, ...changes }));
-    setErrors((current) =>
-      Object.fromEntries(Object.entries(current).filter(([key]) => !isResolved(key)))
-    );
+    setErrors((current) => clearErrors(current, isResolved));
   }
 
   function updateField(event) {
@@ -155,7 +154,7 @@ export default function NewMeetingPage() {
   }
 
   if (loggedMeeting) {
-    return <MeetingResult meeting={loggedMeeting} onLogAnother={startAgain} />;
+    return <MeetingResult meeting={loggedMeeting} onNext={startAgain} />;
   }
 
   const submitLabel = mode === 'live' ? 'Start meeting' : 'Log meeting';

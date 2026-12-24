@@ -55,6 +55,15 @@ I used the Code0 VS Code extension with Claude Code as its coding agent. I also 
 - **Final outcome:** Meetings can be logged or started from the browser. If a request fails, the form keeps everything that was typed.
 - **Known limitation:** Some server messages are technical, such as the one for a missing start time. Friendlier wording is part of the next task.
 
+## Task 7: Live meeting page
+
+- **What I asked Code0:** To build the live timer with a running cost, a form for ending the meeting, and one new API route to load a single meeting.
+- **How it helped:** It works out the elapsed time from the saved start time on every tick instead of counting seconds, so a refresh or a sleeping laptop cannot make it wrong. It also handled a case I had not listed: a meeting that was already ended in another tab.
+- **How it was checked:** All 42 server tests and 24 client tests pass. I used Claude chat to try the page in a real browser on a separate copy: ticking without any requests, refreshing, ending with a High rating, the server going off, two tabs, a 9-hour meeting, wrong links and a phone-sized screen. All worked.
+- **What went wrong:** A stray letter typed at the end of a test file would have made the tests fail. Code0 noticed it while planning, and it was removed before the build.
+- **Final outcome:** A meeting can be started, watched and ended in the browser, and the server still sets the final cost.
+- **Known limitation:** The running cost uses the computer's own clock, so a wrong clock shows a wrong estimate. The final cost uses the server's clock. Meetings shorter than 1 minute are charged as 1 minute.
+
 <!-- Copy this block for each new task. Record only what really happened.
 
 ## Task N:

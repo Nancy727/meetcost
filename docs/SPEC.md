@@ -32,6 +32,7 @@ totalCost, potentialSaving, rating, asyncFriendly.
 - PATCH /api/meetings/:id/end: end it with outcomes; 409 if already ended.
   Under 1 minute counts as 1. Over 480 minutes needs a manually entered durationMinutes.
 - GET /api/meetings?department=
+- GET /api/meetings/:id: one meeting, live or completed; 400 for a malformed ID, 404 if not found
 - DELETE /api/meetings/:id
 - GET /api/summary?weekOf=YYYY-MM-DD&department=
 - GET /api/health

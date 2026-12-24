@@ -120,10 +120,23 @@ async function listMeetings(req, res) {
   res.json(await Meeting.find(filter).sort({ startedAt: -1 }));
 }
 
+async function getMeeting(req, res) {
+  const meeting = await Meeting.findById(req.params.id);
+  if (!meeting) throw meetingNotFound();
+  res.json(meeting);
+}
+
 async function deleteMeeting(req, res) {
   const meeting = await Meeting.findByIdAndDelete(req.params.id);
   if (!meeting) throw meetingNotFound();
   res.status(204).end();
 }
 
-module.exports = { createMeeting, startMeeting, endMeeting, listMeetings, deleteMeeting };
+module.exports = {
+  createMeeting,
+  startMeeting,
+  endMeeting,
+  listMeetings,
+  getMeeting,
+  deleteMeeting,
+};

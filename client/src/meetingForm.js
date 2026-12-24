@@ -29,7 +29,7 @@ export function createForm() {
 }
 
 // null for an empty input, because Number('') would be 0.
-function toNumber(text) {
+export function toNumber(text) {
   return text.trim() === '' ? null : Number(text);
 }
 
@@ -67,6 +67,12 @@ export function toRequestBody(form, mode) {
   };
 }
 
+// Shown instead of the server's more technical message when the input is empty.
+const EMPTY_MESSAGES = {
+  startedAt: 'Choose when the meeting started',
+  purpose: 'Choose what the meeting is for',
+};
+
 // Roles without people are not sent, so the server's attendees.0 may be the
 // second role on the page. This changes its numbers back to the page's.
 export function toFormErrors(fields, form) {
@@ -75,9 +81,14 @@ export function toFormErrors(fields, form) {
   return Object.fromEntries(
     Object.entries(fields).map(([key, message]) => [
       key.replace(/^attendees\.(\d+)/, (_match, index) => `attendees.${sentRows[index]}`),
-      message,
+      form[key] === '' ? (EMPTY_MESSAGES[key] ?? message) : message,
     ])
   );
+}
+
+// Removes the errors that a change to the form has resolved.
+export function clearErrors(errors, isResolved) {
+  return Object.fromEntries(Object.entries(errors).filter(([key]) => !isResolved(key)));
 }
 
 // Only for display while typing. The real cost always comes from the server.

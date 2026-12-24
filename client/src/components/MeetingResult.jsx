@@ -11,7 +11,12 @@ const RATINGS = {
 };
 
 // Every figure here comes from the server's reply.
-export default function MeetingResult({ meeting, onLogAnother }) {
+export default function MeetingResult({
+  meeting,
+  heading: headingText = 'Meeting logged',
+  nextLabel = 'Log another meeting',
+  onNext,
+}) {
   const heading = useRef(null);
   const rating = RATINGS[meeting.rating];
 
@@ -23,7 +28,7 @@ export default function MeetingResult({ meeting, onLogAnother }) {
   return (
     <section className="card">
       <h1 ref={heading} tabIndex={-1}>
-        Meeting logged
+        {headingText}
       </h1>
       <p>{meeting.title}</p>
 
@@ -48,8 +53,8 @@ export default function MeetingResult({ meeting, onLogAnother }) {
         </div>
       </dl>
 
-      <button type="button" className="button button-primary" onClick={onLogAnother}>
-        Log another meeting
+      <button type="button" className="button button-primary" onClick={onNext}>
+        {nextLabel}
       </button>
     </section>
   );
