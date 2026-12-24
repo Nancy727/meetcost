@@ -10,6 +10,7 @@
   --coral: #b93b27;
   --pale-coral: #fce4df;
   --line: #ebdfc6;
+  --blush: #f28b82;
 
   --font-body: 'Nunito Variable', sans-serif;
   /* Nunito fills in any character Fredoka does not have. */
@@ -412,8 +413,103 @@ select {
   font-weight: 700;
 }
 
+/* Penny and the coin jar */
 .penny-stage {
-  min-height: 240px;
+  background: var(--cream);
+  text-align: center;
+}
+
+/* The same shape as VIEW in penny.js. Both drawings fill it. */
+.penny-drawing {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto;
+  aspect-ratio: 4 / 3;
+  pointer-events: none;
+}
+
+.penny-flat {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.penny-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.penny-ending {
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+
+.penny-gold {
+  fill: var(--gold);
+}
+
+.penny-ink {
+  fill: var(--ink);
+}
+
+.penny-glint {
+  fill: var(--white);
+}
+
+.penny-mint {
+  fill: var(--mint);
+}
+
+.penny-coral {
+  fill: var(--coral);
+}
+
+.penny-cheek {
+  fill: var(--blush);
+  fill-opacity: 0.75;
+}
+
+.penny-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.penny-arm {
+  stroke: var(--gold);
+  stroke-width: 0.14;
+  stroke-linecap: round;
+}
+
+.penny-edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.2;
+  stroke-width: 0.03;
+}
+
+.jar-glass {
+  fill: var(--pale-mint);
+  fill-opacity: 0.5;
+  stroke: var(--mint);
+  stroke-opacity: 0.4;
+  stroke-width: 0.03;
+}
+
+.jar-rim {
+  fill: var(--pale-mint);
+  stroke: var(--mint);
+  stroke-opacity: 0.4;
+  stroke-width: 0.02;
+}
+
+.jar-coin {
+  fill: var(--gold);
+  stroke: var(--ink);
+  stroke-opacity: 0.3;
+  stroke-width: 0.015;
 }
 
 /* Dashboard */
@@ -445,6 +541,23 @@ select {
 .dashboard-bar h1,
 .dashboard-bar h2 {
   margin: 0;
+}
+
+.dashboard-intro {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.mini-penny {
+  flex: none;
+  width: 88px;
+}
+
+.penny-says {
+  margin: 4px 0 0;
+  color: var(--muted-ink);
 }
 
 .summary-cards {

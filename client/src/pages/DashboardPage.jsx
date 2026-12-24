@@ -4,8 +4,9 @@ import { getSummary, listMeetings } from '../api.js';
 import DeleteDialog from '../components/DeleteDialog.jsx';
 import Field from '../components/Field.jsx';
 import MeetingList from '../components/MeetingList.jsx';
+import MiniPenny from '../components/penny/MiniPenny.jsx';
 import SummaryCards from '../components/SummaryCards.jsx';
-import { getWeekEnd, shiftWeek } from '../dashboard.js';
+import { getPennyLine, getWeekEnd, shiftWeek } from '../dashboard.js';
 import { formatDay } from '../format.js';
 import { DEPARTMENTS } from '../meetingForm.js';
 import { useRequest } from '../useRequest.js';
@@ -70,8 +71,15 @@ export default function DashboardPage() {
 
   return (
     <div className="dashboard">
+      <title>Dashboard · MeetCost</title>
       <div className="dashboard-bar">
-        <h1>Dashboard</h1>
+        <div className="dashboard-intro">
+          <MiniPenny />
+          <div>
+            <h1>Dashboard</h1>
+            <p className="penny-says">{getPennyLine(summary.data)}</p>
+          </div>
+        </div>
         <Link to="/new" className="button button-primary">
           New meeting
         </Link>

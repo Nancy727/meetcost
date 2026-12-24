@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { getWeekEnd, shiftWeek } from '../src/dashboard.js';
+import { getPennyLine, getWeekEnd, shiftWeek } from '../src/dashboard.js';
 import { formatDay, formatDuration, formatHours, formatMeetingDate } from '../src/format.js';
 import { startRequest } from '../src/request.js';
 
@@ -79,5 +79,18 @@ describe('startRequest', () => {
 
     assert.deepEqual(good.events, []);
     assert.deepEqual(bad.events, []);
+  });
+});
+
+describe('getPennyLine', () => {
+  test('says how much could have been a written update', () => {
+    const line = getPennyLine({ meetingCount: 3, potentialSaving: 2275 });
+    assert.match(line, /^₹2,275\.00 of this week/);
+  });
+
+  test('has a line for loading, an empty week and no savings', () => {
+    assert.match(getPennyLine(undefined), /count/);
+    assert.match(getPennyLine({ meetingCount: 0, potentialSaving: 0 }), /empty/);
+    assert.match(getPennyLine({ meetingCount: 2, potentialSaving: 0 }), /Nice/);
   });
 });

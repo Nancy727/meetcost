@@ -161,6 +161,7 @@ export default function NewMeetingPage() {
 
   return (
     <>
+      <title>New meeting · MeetCost</title>
       <h1 ref={headingElement} tabIndex={-1}>
         New meeting
       </h1>

@@ -1,4 +1,7 @@
+import { useRef } from 'react';
 import { formatHours, formatMoney } from '../format.js';
+import { useEntrance } from '../useEntrance.js';
+import CountUp from './CountUp.jsx';
 import RetryMessage from './RetryMessage.jsx';
 
 const CARDS = [
@@ -17,6 +20,8 @@ function getStatus({ isLoading, data }) {
 // the page does not jump.
 export default function SummaryCards({ request, onRetry }) {
   const { data, error } = request;
+  const cards = useRef(null);
+  useEntrance(cards);
 
   if (error) {
     return (
@@ -26,11 +31,13 @@ export default function SummaryCards({ request, onRetry }) {
 
   return (
     <>
-      <dl className="summary-cards">
+      <dl className="summary-cards" ref={cards}>
         {CARDS.map(({ name, label, format, className = '' }) => (
           <div key={name} className="card">
             <dt>{label}</dt>
-            <dd className={`big-number ${className}`}>{data ? format(data[name]) : '…'}</dd>
+            <dd className={`big-number ${className}`}>
+              {data ? <CountUp value={data[name]} format={format} /> : '…'}
+            </dd>
           </div>
         ))}
       </dl>

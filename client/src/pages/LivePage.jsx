@@ -105,6 +105,7 @@ function LiveMeeting({ id }) {
 
   return (
     <div className="live-layout">
+      <title>{`${meeting.title} · MeetCost`}</title>
       {isLive ? (
         <section className="card live-details">
           <PageHeading>{meeting.title}</PageHeading>
@@ -149,7 +150,12 @@ function LiveMeeting({ id }) {
       )}
 
       {/* Stays here when the meeting ends, so the scene can react to it. */}
-      <PennyStage cost={cost} perMinute={perMinute} status={meeting.status} />
+      <PennyStage
+        cost={cost}
+        perMinute={perMinute}
+        status={meeting.status}
+        rating={meeting.rating}
+      />
     </div>
   );
 }
