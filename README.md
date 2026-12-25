@@ -4,7 +4,9 @@
 
 Calendars show how long a meeting takes, but not what it costs. Seven people in a 45-minute status call can use ₹2,925 of paid time, and nobody sees that number. MeetCost shows it live, rates each meeting by its outcomes, and points out the ones that could have been a written update.
 
-<!-- LIVE_LINK -->
+**Live demo:** https://meetcost-wwz2.onrender.com
+
+The free server sleeps when nobody is using it, so the first visit can take about a minute. The meetings in it are invented. Please add only sample data.
 
 ![Dashboard with weekly cost, average cost, hours and possible savings](docs/images/dashboard.png)
 
@@ -12,10 +14,15 @@ Calendars show how long a meeting takes, but not what it costs. Seven people in 
 
 - **Live meeting:** a running cost and timer that stay correct after a refresh.
 - **Penny and the coin jar:** a small 3D scene where one coin falls for each ₹25. Penny gets worried as the cost rises, celebrates a useful meeting and falls asleep after one with no outcome.
+- **Cost Buddy:** a small character on the dashboard and live page whose mood follows the cost.
 - **Past meetings:** log a finished meeting and see its cost at once.
 - **Outcome rating:** High, Medium or Low, based on decisions and action items with an owner.
 - **Possible savings:** how much a status update or announcement would have saved as a written message.
 - **Weekly dashboard:** total cost, average cost, hours and savings, with week buttons and a department filter.
+- **Meeting receipt:** a summary of a finished meeting that you can copy or download as an image, with a playful efficiency score.
+- **Everyday comparisons and currencies:** the cost shown as chai, lattes or team lunches, and in rupees, dollars or euros.
+- **Chat helper:** answers simple questions about costs from the app's own data. It follows fixed rules in the browser and does not use an AI service.
+- **Quick controls:** a command menu (Ctrl+K), a Zen mode with only the timer and cost, optional sounds and a switch that pauses 3D.
 - **Clear errors:** messages appear under the right field, and nothing typed is lost if a request fails.
 
 | Live meeting | New meeting |
@@ -28,10 +35,11 @@ Calendars show how long a meeting takes, but not what it costs. Seven people in 
 
 | Part | Used |
 | --- | --- |
-| Website | React 19, React Router, Vite, Three.js with React Three Fiber, GSAP |
+| Website | React 19, React Router, Vite, Three.js with React Three Fiber and Drei, Framer Motion, GSAP |
 | API | Node.js, Express 5 |
 | Database | MongoDB with Mongoose |
 | Tests | Jest, Supertest, an in-memory MongoDB, and Node's built-in test runner |
+| Hosting | Render for the API and website, MongoDB Atlas for the database |
 
 ## Architecture
 
@@ -77,7 +85,7 @@ cd meetcost
 npm run setup
 ```
 
-Then create the settings file:
+Then create the settings file. It uses the MongoDB on your computer. To use MongoDB Atlas instead, put your own connection string in `server/.env`, which is never uploaded to GitHub.
 
 ```bash
 # Windows PowerShell
@@ -103,6 +111,10 @@ Open http://localhost:5173. This starts the API and the website together. Press 
 
 In development, http://localhost:5173/penny shows every mood Penny has.
 
+## Hosting
+
+The live demo is one Render web service. [render.yaml](render.yaml) describes the setup. Express answers the API and also sends the built website, so both share one address. The data is in MongoDB Atlas, and its connection string is kept out of the repository. https://meetcost-wwz2.onrender.com/api/health shows whether the API and database are working.
+
 ## API
 
 | Method | Path | Purpose |
@@ -118,7 +130,7 @@ In development, http://localhost:5173/penny shows every mood Penny has.
 
 ## Testing
 
-There are 99 automated tests: 49 for the server and 50 for the website. They cover the calculations, validation, every API route, week dates around midnight, the form, the timer and Penny's rules. The main screens were also checked in a real browser, including with the server switched off, on a phone-sized screen and with 3D unavailable.
+There are 99 automated tests: 49 for the server and 50 for the website. They cover the calculations, validation, every API route, week dates around midnight, the form, the timer and Penny's rules. After the last redesign, the full suite was run again, and a live meeting was started, refreshed and ended in a real browser. The dashboard was also checked on a phone-sized screen.
 
 ## AI development experience
 
@@ -138,7 +150,7 @@ Things that went wrong, and what I learned:
 - The first database package had two critical security warnings, so I upgraded it.
 - Very long Code0 sessions became slow. A new session for each task worked better.
 
-**Other AI help:** I used Claude chat to plan the project, review Code0's work, run many of the checks above and draft the documentation. My Code0 usage limit ran out near the end, so Claude chat also wrote the last pieces: the dashboard animations, sample data, hosting setup and this README. The [AI development log](docs/AI_LOG.md) says which tool did what for every task.
+**Other AI help:** I used Claude chat to plan the project, review Code0's work, run many of the checks above and draft the documentation. My Code0 usage limit ran out near the end, so Claude chat also wrote the sample data, hosting setup and this README. I then used Freebuff, another AI coding tool, for the final redesign: the home page, Cost Buddy, chat helper, receipt, currencies, sounds, Zen mode and command menu. The [AI development log](docs/AI_LOG.md) says which tool did what for every task.
 
 ## Known limitations
 
@@ -146,4 +158,6 @@ Things that went wrong, and what I learned:
 - Hourly rates are averages for a role, not real salaries.
 - The rating shows whether a meeting produced something, not its financial return.
 - Possible savings assume that each person needs 10 minutes to read an update.
+- Dollar and euro amounts use fixed example rates, not live ones. Costs are always saved in rupees.
+- The features added in the final redesign, such as the chat helper and receipt, have no automated tests of their own yet.
 - The meeting list has no pages, so it would be slow with thousands of meetings.

@@ -94,6 +94,13 @@ My Code0 limit had run out, so I asked Claude chat to finish the project. It wro
 
 It ran all 99 tests on a separate copy, and checked the finished version in a browser.
 
+## Final redesign: done with Freebuff, not Code0
+
+I used Freebuff, another AI coding tool, for the last frontend change (commit `1affe01`). It added the home page with the coin, Cost Buddy, the chat helper, everyday cost comparisons, sounds, the receipt, the efficiency score, the currency switch, Zen mode and the command menu.
+
+- **How it was checked:** I used Claude chat to run all 99 tests again on a separate copy, and to start, refresh and end a live meeting in a real browser. All passed without errors.
+- **Known limitation:** These new features have no automated tests of their own yet.
+
 <!-- Copy this block for each new task. Record only what really happened.
 
 ## Task N:
