@@ -19,11 +19,11 @@ export function getWeekEnd(weekStart) {
 }
 
 // What Penny says about the chosen week. `summary` is undefined while loading.
-export function getPennyLine(summary) {
+export function getPennyLine(summary, format = formatMoney) {
   if (!summary) return 'Let me count the coins…';
   if (summary.meetingCount === 0) return 'No finished meetings this week. My jar is empty!';
   if (summary.potentialSaving > 0) {
-    return `${formatMoney(summary.potentialSaving)} of this week could have been a written update.`;
+    return `${format(summary.potentialSaving)} of this week could have been a written update.`;
   }
   return 'Nothing this week looks like it could have been a written update. Nice!';
 }

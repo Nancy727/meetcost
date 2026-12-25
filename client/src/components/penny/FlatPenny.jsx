@@ -29,12 +29,12 @@ function Eye({ kind }) {
 
 // Where an arm hangs and how far it is raised. side is -1 for the left of the
 // picture and 1 for the right.
-export function getArmTransform(side, degrees) {
+function getArmTransform(side, degrees) {
   return `translate(${side * 0.7} 0.12) rotate(${-side * degrees})`;
 }
 
-// Penny alone, centred on 0, 0. rightArmRef lets MiniPenny wave.
-export function Penny({ mood, rightArmRef }) {
+// Penny alone, centred on 0, 0.
+function Penny({ mood }) {
   const pose = POSES[mood];
 
   return (
@@ -45,7 +45,6 @@ export function Penny({ mood, rightArmRef }) {
           <path
             className="penny-arm"
             d="M0 0V.38"
-            ref={side === 1 ? rightArmRef : undefined}
             transform={getArmTransform(side, pose.arms)}
           />
         </g>

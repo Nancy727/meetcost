@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { motion } from 'framer-motion';
+import { Gauge, History, Video } from 'lucide-react';
 import { createMeeting, startMeeting } from '../api.js';
 import AttendeePicker from '../components/AttendeePicker.jsx';
 import Field from '../components/Field.jsx';
 import MeetingResult from '../components/MeetingResult.jsx';
 import OutcomeFields from '../components/OutcomeFields.jsx';
-import { formatMoney } from '../format.js';
+import { popCoin } from '../coinEvents.js';
+import { getCostLevel } from '../costMood.js';
+import { useCurrency } from '../CurrencyContext.jsx';
 import {
   clearErrors,
   createForm,
@@ -17,15 +21,25 @@ import {
 } from '../meetingForm.js';
 
 const MODES = [
-  { value: 'live', label: 'Start live', hint: 'The meeting is starting now.' },
-  { value: 'past', label: 'Log past meeting', hint: 'The meeting is already over.' },
+  {
+    value: 'live',
+    label: 'Start live',
+    hint: 'The meeting is starting now.',
+    Icon: Video,
+  },
+  {
+    value: 'past',
+    label: 'Log past meeting',
+    hint: 'The meeting is already over.',
+    Icon: History,
+  },
 ];
 
 function ModeChoice({ mode, onChange }) {
   return (
     <fieldset className="mode-choice">
       <legend>What would you like to do?</legend>
-      {MODES.map(({ value, label, hint }) => (
+      {MODES.map(({ value, label, hint, Icon }) => (
         <label key={value} className="mode-option">
           <input
             type="radio"
@@ -34,6 +48,9 @@ function ModeChoice({ mode, onChange }) {
             checked={mode === value}
             onChange={() => onChange(value)}
           />
+          <span className="mode-icon" aria-hidden="true">
+            <Icon size={19} />
+          </span>
           <span>
             <strong>{label}</strong>
             <span className="hint">{hint}</span>
@@ -45,16 +62,23 @@ function ModeChoice({ mode, onChange }) {
 }
 
 function Estimate({ form, mode }) {
+  const { format } = useCurrency();
   const { perHour, perMinute, total } = estimateCost(form);
   const showTotal = mode === 'past' && total !== null;
+  const level = getCostLevel(showTotal ? total : perHour);
 
   return (
-    <aside className="card estimate" aria-label="Cost estimate">
-      <h2>Estimate</h2>
+    <aside className={`card estimate estimate-${level}`} aria-label="Cost estimate">
+      <h2>
+        <span className="card-icon" aria-hidden="true">
+          <Gauge size={18} />
+        </span>
+        Estimate
+      </h2>
       <p className="big-number">
-        {showTotal ? formatMoney(total) : `${formatMoney(perHour)} per hour`}
+        {showTotal ? format(total) : `${format(perHour)} per hour`}
       </p>
-      {mode === 'live' && <p>{formatMoney(perMinute)} per minute</p>}
+      {mode === 'live' && <p>{format(perMinute)} per minute</p>}
       {mode === 'past' && !showTotal && <p>Add a duration to see the total.</p>}
       <p className="hint">Only a guide. The final cost is worked out when the meeting is saved.</p>
     </aside>
@@ -140,9 +164,12 @@ export default function NewMeetingPage() {
       const body = toRequestBody(form, mode);
       if (mode === 'live') {
         const meeting = await startMeeting(body);
+        popCoin('start');
         navigate(`/live/${meeting._id}`);
       } else {
-        setLoggedMeeting(await createMeeting(body));
+        const meeting = await createMeeting(body);
+        popCoin('save');
+        setLoggedMeeting(meeting);
       }
     } catch (error) {
       setErrors(toFormErrors(error.fields ?? {}, form));
@@ -172,7 +199,12 @@ export default function NewMeetingPage() {
           <ModeChoice mode={mode} onChange={changeMode} />
 
           {mode && (
-            <div className="form-layout">
+            <motion.div
+              className="form-layout"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+            >
               <div className="card form-fields">
                 <Field id="title" label="Title" error={errors.title}>
                   {(inputProps) => (
@@ -284,7 +316,7 @@ export default function NewMeetingPage() {
               </div>
 
               <Estimate form={form} mode={mode} />
-            </div>
+            </motion.div>
           )}
         </fieldset>
       </form>

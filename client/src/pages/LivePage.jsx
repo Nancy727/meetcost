@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { Minimize2 } from 'lucide-react';
 import { getMeeting } from '../api.js';
+import BrightCoin3D from '../components/BrightCoin3D.jsx';
+import CountUp from '../components/CountUp.jsx';
+import CostBuddy3D from '../components/CostBuddy3D.jsx';
 import EndMeetingForm from '../components/EndMeetingForm.jsx';
+import EquivalentTicker from '../components/EquivalentTicker.jsx';
+import LiveCostPulse from '../components/LiveCostPulse.jsx';
 import MeetingResult from '../components/MeetingResult.jsx';
 import PennyStage from '../components/PennyStage.jsx';
-import { formatElapsed, formatMoney, formatPeople } from '../format.js';
+import { popCoin } from '../coinEvents.js';
+import { getCostLevel, getMeetingLevel } from '../costMood.js';
+import { useCurrency } from '../CurrencyContext.jsx';
+import { formatElapsed, formatPeople } from '../format.js';
 import { getElapsedMs, getPerMinute, getRunningCost, isOverLimit } from '../liveMeeting.js';
+import { useSound } from '../SoundContext.jsx';
+import { useUi } from '../UiContext.jsx';
 
 // Takes the focus when it appears, so the keyboard and screen reader follow.
 function PageHeading({ children }) {
@@ -49,11 +60,15 @@ function LoadError({ error, onRetry }) {
 
 function LiveMeeting({ id }) {
   const navigate = useNavigate();
+  const { format } = useCurrency();
+  const { playChime } = useSound();
+  const { isZen, setIsZen } = useUi();
   const [meeting, setMeeting] = useState(null);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState(Date.now);
   const [wasAlreadyEnded, setWasAlreadyEnded] = useState(false);
+  const levelRef = useRef(null);
   const isLive = meeting?.status === 'live';
 
   useEffect(() => {
@@ -80,6 +95,22 @@ function LiveMeeting({ id }) {
     return () => clearInterval(timer);
   }, [isLive]);
 
+  // A coin pop and a chime when the running cost reaches a new level.
+  useEffect(() => {
+    if (!meeting || meeting.status !== 'live') return;
+    const runningCost = getRunningCost(
+      getPerMinute(meeting.attendees),
+      getElapsedMs(meeting.startedAt, now)
+    );
+    const level = getCostLevel(runningCost);
+    const previous = levelRef.current;
+    levelRef.current = level;
+    if (previous && previous !== level && level !== 'low') {
+      popCoin('milestone');
+      playChime();
+    }
+  }, [meeting, now, playChime]);
+
   function showResult(endedMeeting, alreadyEnded) {
     setWasAlreadyEnded(alreadyEnded);
     setMeeting(endedMeeting);
@@ -90,10 +121,14 @@ function LiveMeeting({ id }) {
     setAttempt((count) => count + 1);
   }
 
+  function exitZen() {
+    setIsZen(false);
+  }
+
   if (error) return <LoadError error={error} onRetry={retry} />;
   if (!meeting) {
     return (
-      <p className="card" role="status">
+      <p className="card loading-card" role="status">
         Loading the meeting…
       </p>
     );
@@ -102,21 +137,62 @@ function LiveMeeting({ id }) {
   const elapsedMs = getElapsedMs(meeting.startedAt, now);
   const perMinute = getPerMinute(meeting.attendees);
   const cost = isLive ? getRunningCost(perMinute, elapsedMs) : meeting.totalCost;
+  const buddyLevel = getMeetingLevel({
+    cost,
+    status: meeting.status,
+    rating: meeting.rating,
+  });
+
+  // Zen mode for a live meeting: only the coin, the timer and the cost.
+  if (isZen && isLive) {
+    return (
+      <section className="zen-live" aria-labelledby="zen-live-title">
+        <title>{`${meeting.title} · Zen · MeetCost`}</title>
+        <button type="button" className="button button-soft zen-exit" onClick={exitZen}>
+          <Minimize2 size={16} aria-hidden="true" />
+          Exit Zen
+        </button>
+        <BrightCoin3D size={300} className="zen-coin" />
+        <p className="eyebrow">Zen mode · {meeting.department}</p>
+        <h1 id="zen-live-title">{meeting.title}</h1>
+        <p className="zen-timer">{formatElapsed(elapsedMs)}</p>
+        <p className="zen-cost">
+          <span className="visually-hidden">Cost so far: </span>
+          <CountUp value={cost} format={format} />
+        </p>
+        <EquivalentTicker cost={cost} className="zen-equivalent" />
+        <p className="hint">{format(perMinute)} per minute</p>
+      </section>
+    );
+  }
 
   return (
     <div className="live-layout">
       <title>{`${meeting.title} · MeetCost`}</title>
       {isLive ? (
-        <section className="card live-details">
-          <PageHeading>{meeting.title}</PageHeading>
-          <p className="muted">
-            {meeting.department} · {formatPeople(meeting.attendees)}
-          </p>
+        <section className={`card live-details live-details-${buddyLevel}`}>
+          <div className="live-head">
+            <div className="live-head-text">
+              <PageHeading>{meeting.title}</PageHeading>
+              <p className="muted">
+                {meeting.department} · {formatPeople(meeting.attendees)}
+              </p>
+            </div>
+            <CostBuddy3D level={buddyLevel} size={104} className="live-buddy" />
+          </div>
 
           <dl className="live-figures">
             <div>
               <dt>Cost so far</dt>
-              <dd className="live-cost">{formatMoney(cost)}</dd>
+              <dd className="live-cost-block">
+                <span className={`live-cost live-cost-${buddyLevel}`}>
+                  <LiveCostPulse cost={cost} perMinute={perMinute} elapsedMs={elapsedMs} />
+                  <span className="live-cost-amount">
+                    <CountUp value={cost} format={format} />
+                  </span>
+                </span>
+                <EquivalentTicker cost={cost} className="live-equivalent" />
+              </dd>
             </div>
             <div>
               <dt>Elapsed time</dt>
@@ -124,7 +200,7 @@ function LiveMeeting({ id }) {
             </div>
           </dl>
           <p className="hint">
-            {formatMoney(perMinute)} per minute. The final cost is worked out when the meeting ends.
+            {format(perMinute)} per minute. The final cost is worked out when the meeting ends.
           </p>
 
           <EndMeetingForm
@@ -135,6 +211,12 @@ function LiveMeeting({ id }) {
         </section>
       ) : (
         <div>
+          {isZen && (
+            <button type="button" className="button button-soft zen-exit" onClick={exitZen}>
+              <Minimize2 size={16} aria-hidden="true" />
+              Exit Zen
+            </button>
+          )}
           {wasAlreadyEnded && (
             <p className="notice" role="alert">
               This meeting had already ended. Notes sent this time were not saved.
