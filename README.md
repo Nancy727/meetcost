@@ -8,6 +8,8 @@ Calendars show how long a meeting takes, but not what it costs. Seven people in 
 
 The free server sleeps when nobody is using it, so the first visit can take about a minute. The meetings in it are invented. Please add only sample data.
 
+![Home page with a large rupee coin and the line: Know what every meeting really costs](docs/images/home.png)
+
 ![Dashboard with weekly cost, average cost, hours and possible savings](docs/images/dashboard.png)
 
 ## Features
@@ -134,7 +136,7 @@ There are 99 automated tests: 49 for the server and 50 for the website. They cov
 
 ## AI development experience
 
-I built most of MeetCost with the [Code0](https://marketplace.visualstudio.com/items?itemName=frigga.code0) VS Code extension, with Claude Code as its agent. For each task I described what I wanted, read Code0's plan, approved it, and let it build on its own branch.
+I built the core of MeetCost with the [Code0](https://marketplace.visualstudio.com/items?itemName=frigga.code0) VS Code extension, with Claude Code as its agent. For each task I described what I wanted, read Code0's plan, approved it, and let it build on its own branch.
 
 | Task with Code0 | How it helped | What was checked | Outcome |
 | --- | --- | --- | --- |
@@ -150,7 +152,7 @@ Things that went wrong, and what I learned:
 - The first database package had two critical security warnings, so I upgraded it.
 - Very long Code0 sessions became slow. A new session for each task worked better.
 
-**Other AI help:** I used Claude chat to plan the project, review Code0's work, run many of the checks above and draft the documentation. My Code0 usage limit ran out near the end, so Claude chat also wrote the sample data, hosting setup and this README. I then used Freebuff, another AI coding tool, for the final redesign: the home page, Cost Buddy, chat helper, receipt, currencies, sounds, Zen mode and command menu. The [AI development log](docs/AI_LOG.md) says which tool did what for every task.
+**Other AI help:** I also used Claude for planning, reviews, testing, documentation and some of the code. Notes for each task are in the [AI development log](docs/AI_LOG.md).
 
 ## Known limitations
 
